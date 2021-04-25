@@ -18,9 +18,9 @@ const backupPath = args._[args._.length - 1]
 
 const options = {
   dry: false,
-  hourly: 24 * 7,
-  daily: 30 * 2,
-  weekly: 52 / 2,
+  hourly: 24 * 3,
+  daily: 30,
+  weekly: 52 / 4,
   monthly: 12,
   yearly: Infinity,
   path: backupPath,
