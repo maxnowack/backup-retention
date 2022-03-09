@@ -24,7 +24,23 @@ const options = {
   monthly: 12,
   yearly: Infinity,
   path: backupPath,
+  timeRegex: '',
   ...args,
+}
+
+function getDateFromFileName(file: string, regex: RegExp) {
+  const matches = regex.exec(file)
+  if (!matches || !matches.groups) throw new Error(`Could not find date in file name: ${file}`)
+  const year = parseInt(matches.groups.year, 10)
+  const month = parseInt(matches.groups.month, 10) - 1
+  const day = parseInt(matches.groups.day, 10)
+  const hour = parseInt(matches.groups.hour, 10)
+  const minute = parseInt(matches.groups.minute || '', 10)
+
+  const valid = !isNaN(year) && !isNaN(month) && !isNaN(day) && !isNaN(hour) && !isNaN(minute)
+  if (!valid) throw new Error(`Invalid date in file name: ${file}`)
+
+  return new Date(year, month, day, hour, minute)
 }
 
 const provider = getProvider(backupPath)
@@ -37,10 +53,15 @@ const getFiles = () => Promise.all([
   'hourly', 'daily', 'weekly', 'monthly', 'yearly',
 ].map(async (type) => {
   const filePaths = await provider.readDir(type)
-  const files = await Promise.all(filePaths.map(async file => ({
-    file,
-    date: startOfHour(await provider.creationDate(path.join(type, file))),
-  })))
+  const files = await Promise.all(filePaths.map(async (file) => {
+    const date = options.timeRegex
+      ? getDateFromFileName(file, new RegExp(options.timeRegex, 'g'))
+      : startOfHour(await provider.creationDate(path.join(type, file)))
+    return {
+      file,
+      date,
+    }
+  }))
 
   return {
     type,
