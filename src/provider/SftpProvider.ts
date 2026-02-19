@@ -46,6 +46,10 @@ export default class SftpProvider extends BaseProvider {
 
   public async move(from: string, to: string) {
     await this.ensureConnection()
+    if (await this.client.exists(path.join(this.basePath, to))) {
+      this.client.delete(path.join(this.basePath, from))
+      return
+    }
     await this.client.rename(path.join(this.basePath, from), path.join(this.basePath, to))
   }
 
